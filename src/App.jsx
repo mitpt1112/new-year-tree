@@ -228,7 +228,7 @@ function TreeScreen() {
   const toastTimerRef = useRef(null);
 
   const guestUrl = `${window.location.origin}/`;
-  const qrImageUrl = `https://api.qrserver.com/v1/create-qr-code/?size=220x220&bgcolor=0f172a&color=fbbf24&data=${encodeURIComponent(
+  const qrImageUrl = `https://api.qrserver.com/v1/create-qr-code/?size=220x220&bgcolor=ffffff&color=000000&margin=10&data=${encodeURIComponent(
     guestUrl
   )}`;
 
@@ -435,7 +435,7 @@ function TreeScreen() {
               <video
                 src={activeOrnament.video_url}
                 autoPlay
-                controls
+                loop
                 playsInline
                 className="w-full h-full object-cover scale-x-[-1]"
               />
