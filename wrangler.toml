@@ -1,6 +1,9 @@
 name = "new-year-tree"
+main = "worker.js"
 compatibility_date = "2026-12-01"
-pages_build_output_dir = "dist"
+
+[assets]
+directory = "./dist"
 
 [[kv_namespaces]]
 binding = "ORNAMENTS_KV"
