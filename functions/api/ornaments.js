@@ -13,13 +13,16 @@ export async function onRequestPost({ request, env }) {
       return Response.json({ error: 'Файл не передан' }, { status: 400 });
     }
 
+    if (file.size > 24 * 1024 * 1024) {
+      return Response.json({ error: 'Видео больше 24 МБ — запиши покороче (5–10 сек)' }, { status: 400 });
+    }
+
     const ext = (file.name && file.name.split('.').pop()) || 'mp4';
     const fileName = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
+    const buffer = await file.arrayBuffer();
 
-    await env.VIDEOS_BUCKET.put(fileName, file.stream(), {
-      httpMetadata: {
-        contentType: file.type || 'video/mp4',
-      },
+    await env.ORNAMENTS_KV.put(`video:${fileName}`, buffer, {
+      metadata: { contentType: file.type || 'video/mp4' },
     });
 
     const list = (await env.ORNAMENTS_KV.get('list', { type: 'json' })) || [];
@@ -50,7 +53,7 @@ export async function onRequestPost({ request, env }) {
 
 export async function onRequestDelete({ env }) {
   const list = (await env.ORNAMENTS_KV.get('list', { type: 'json' })) || [];
-  await Promise.all(list.map((item) => item.file_name && env.VIDEOS_BUCKET.delete(item.file_name)));
+  await Promise.all(list.map((item) => item.file_name && env.ORNAMENTS_KV.delete(`video:${item.file_name}`)));
   await env.ORNAMENTS_KV.put('list', JSON.stringify([]));
   return Response.json({ ok: true });
 }
