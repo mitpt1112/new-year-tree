@@ -1,0 +1,6 @@
+name = "new-year-tree"
+pages_build_output_dir = "dist"
+
+[[kv_namespaces]]
+binding = "ORNAMENTS_KV"
+id = "348854a78b844b13ad2e9b0a56508172"
