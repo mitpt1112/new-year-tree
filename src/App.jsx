@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef, useMemo } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Video, Sparkles, Upload, X, Volume2, QrCode, Trash2, CheckCircle2 } from 'lucide-react';
 
 const ORNAMENT_SLOTS = [
@@ -44,16 +44,6 @@ const FAIRY_LIGHTS = [
   { top: 75, left: 79, color: '#fde68a', delay: 1.6 },
 ];
 
-const BOKEH_ORBS = [
-  { top: 12, left: 10, size: 180, color: 'rgba(251, 191, 36, 0.10)', duration: 9, delay: 0 },
-  { top: 22, left: 82, size: 220, color: 'rgba(56, 189, 248, 0.09)', duration: 12, delay: 2 },
-  { top: 55, left: 14, size: 150, color: 'rgba(244, 63, 94, 0.08)', duration: 10, delay: 1 },
-  { top: 68, left: 85, size: 200, color: 'rgba(251, 191, 36, 0.09)', duration: 11, delay: 3 },
-  { top: 38, left: 26, size: 110, color: 'rgba(253, 224, 71, 0.08)', duration: 8, delay: 4 },
-  { top: 44, left: 74, size: 130, color: 'rgba(167, 243, 208, 0.08)', duration: 13, delay: 1.5 },
-  { top: 82, left: 22, size: 160, color: 'rgba(56, 189, 248, 0.08)', duration: 10, delay: 2.5 },
-];
-
 function playChime() {
   try {
     const ctx = new (window.AudioContext || window.webkitAudioContext)();
@@ -70,6 +60,78 @@ function playChime() {
       osc.stop(ctx.currentTime + i * 0.08 + 0.65);
     });
   } catch (e) {}
+}
+
+function SnowCanvas() {
+  const canvasRef = useRef(null);
+
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    let animId;
+
+    const resize = () => {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    };
+    resize();
+    window.addEventListener('resize', resize);
+
+    const count = 150;
+    const flakes = Array.from({ length: count }, () => {
+      const depth = Math.random(); // 0 = далеко, 1 = близко
+      return {
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height,
+        r: 0.8 + depth * 2.6,
+        speedY: 0.35 + depth * 1.15,
+        wind: 0.15 + depth * 0.35,
+        angle: Math.random() * Math.PI * 2,
+        swing: 0.008 + Math.random() * 0.015,
+        swingAmp: 0.3 + depth * 0.7,
+        opacity: 0.2 + depth * 0.65,
+      };
+    });
+
+    const draw = () => {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      for (let i = 0; i < flakes.length; i++) {
+        const f = flakes[i];
+        f.angle += f.swing;
+        f.y += f.speedY;
+        f.x += Math.sin(f.angle) * f.swingAmp + f.wind;
+
+        if (f.y > canvas.height + 5) {
+          f.y = -5;
+          f.x = Math.random() * canvas.width;
+        }
+        if (f.x > canvas.width + 5) f.x = -5;
+        if (f.x < -5) f.x = canvas.width + 5;
+
+        const grad = ctx.createRadialGradient(f.x, f.y, 0, f.x, f.y, f.r);
+        grad.addColorStop(0, `rgba(245, 250, 255, ${f.opacity})`);
+        grad.addColorStop(0.6, `rgba(220, 238, 255, ${f.opacity * 0.6})`);
+        grad.addColorStop(1, 'rgba(220, 238, 255, 0)');
+
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      animId = requestAnimationFrame(draw);
+    };
+
+    draw();
+    return () => {
+      cancelAnimationFrame(animId);
+      window.removeEventListener('resize', resize);
+    };
+  }, []);
+
+  return <canvas ref={canvasRef} className="pointer-events-none fixed inset-0 z-20" />;
 }
 
 export default function App() {
@@ -276,31 +338,6 @@ function TreeScreen() {
     guestUrl
   )}`;
 
-  // Генерируем 3 слоя естественного снега (дальний, средний, ближний с мягким размытием и лёгкими оттенками)
-  const snowflakes = useMemo(() => {
-    const tints = ['#ffffff', '#e0f2fe', '#fef3c7', '#f0f9ff', '#ffffff'];
-    return Array.from({ length: 75 }).map((_, i) => {
-      const layer = i % 3; // 0 = дальний, 1 = средний, 2 = ближний
-      const size = layer === 0 ? 2 + (i % 2) : layer === 1 ? 4 + (i % 3) : 7 + (i % 4);
-      const duration = layer === 0 ? 14 + (i % 8) : layer === 1 ? 9 + (i % 6) : 6 + (i % 4);
-      const opacity = layer === 0 ? 0.35 : layer === 1 ? 0.65 : 0.8;
-      const blur = layer === 2 ? '1.5px' : layer === 0 ? '0.5px' : '0px';
-      const swayDuration = 3 + (i % 4);
-      const color = tints[i % tints.length];
-      return {
-        id: i,
-        left: (i * 37.3) % 100,
-        size,
-        duration,
-        delay: -((i * 1.37) % duration),
-        opacity,
-        blur,
-        swayDuration,
-        color,
-      };
-    });
-  }, []);
-
   const triggerToast = (authorName) => {
     setToast(authorName);
     playChime();
@@ -346,101 +383,97 @@ function TreeScreen() {
     <div
       className="relative w-screen h-screen overflow-hidden text-white select-none"
       style={{
-        background:
-          'radial-gradient(ellipse at 50% 45%, #163042 0%, #0b1929 45%, #050b14 100%)',
+        background: 'linear-gradient(180deg, #060b14 0%, #0d1b2c 52%, #152b3d 82%, #1a3347 100%)',
       }}
     >
       <style>{`
         @keyframes sway {
-          0%, 100% { transform: translate(-50%, -50%) rotate(-2.5deg); }
-          50% { transform: translate(-50%, -50%) rotate(2.5deg); }
+          0%, 100% { transform: translate(-50%, -50%) rotate(-2.2deg); }
+          50% { transform: translate(-50%, -50%) rotate(2.2deg); }
         }
         @keyframes popIn {
           0% { transform: translate(-50%, -50%) scale(0); opacity: 0; }
-          70% { transform: translate(-50%, -50%) scale(1.15); opacity: 1; }
+          70% { transform: translate(-50%, -50%) scale(1.14); opacity: 1; }
           100% { transform: translate(-50%, -50%) scale(1); opacity: 1; }
-        }
-        @keyframes snowDrop {
-          0% { transform: translateY(-10vh); }
-          100% { transform: translateY(112vh); }
-        }
-        @keyframes snowSway {
-          0%, 100% { transform: translateX(-18px); }
-          50% { transform: translateX(18px); }
         }
         @keyframes twinkle {
           0%, 100% { opacity: 0.35; transform: scale(0.85); }
           50% { opacity: 1; transform: scale(1.25); }
-        }
-        @keyframes bokehFloat {
-          0%, 100% { transform: translateY(0) scale(1); opacity: 0.7; }
-          50% { transform: translateY(-18px) scale(1.12); opacity: 1; }
         }
         .ornament-ball {
           animation: popIn 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) forwards, sway 4.5s ease-in-out infinite 0.6s;
         }
       `}</style>
 
-      {/* Тёплое фоновое свечение за ёлкой и мягкие огни боке */}
-      <div className="pointer-events-none absolute inset-0 overflow-hidden">
-        <div
-          className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[70vw] h-[70vh] rounded-full blur-3xl opacity-45"
-          style={{
-            background:
-              'radial-gradient(circle, rgba(251,191,36,0.22) 0%, rgba(16,185,129,0.14) 45%, transparent 75%)',
-          }}
-        />
-        {BOKEH_ORBS.map((orb, idx) => (
-          <div
-            key={idx}
-            className="absolute rounded-full blur-2xl"
-            style={{
-              top: `${orb.top}%`,
-              left: `${orb.left}%`,
-              width: `${orb.size}px`,
-              height: `${orb.size}px`,
-              background: orb.color,
-              animation: `bokehFloat ${orb.duration}s ease-in-out infinite`,
-              animationDelay: `${orb.delay}s`,
-            }}
-          />
-        ))}
-        {/* Мягкий снежный сугроб у основания экрана */}
-        <div
-          className="absolute -bottom-24 left-1/2 -translate-x-1/2 w-[130vw] h-48 rounded-[100%] blur-xl opacity-35"
-          style={{
-            background: 'radial-gradient(ellipse at center, #e0f2fe 0%, #38bdf8 40%, transparent 75%)',
-          }}
-        />
-      </div>
+      {/* Фон: ночной зимний лес в дымке и сугробы внизу */}
+      <svg
+        viewBox="0 0 1440 900"
+        preserveAspectRatio="xMidYMax slice"
+        className="pointer-events-none absolute inset-0 w-full h-full z-0"
+      >
+        <defs>
+          <radialGradient id="moonMist" cx="50%" cy="62%" r="48%">
+            <stop offset="0%" stopColor="#38bdf8" stopOpacity="0.13" />
+            <stop offset="55%" stopColor="#1e3a5f" stopOpacity="0.06" />
+            <stop offset="100%" stopColor="#060b14" stopOpacity="0" />
+          </radialGradient>
+          <linearGradient id="snowHillFar" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="#94a3b8" stopOpacity="0.45" />
+            <stop offset="100%" stopColor="#1e293b" stopOpacity="0.9" />
+          </linearGradient>
+          <linearGradient id="snowHillNear" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="#dbeafe" stopOpacity="0.88" />
+            <stop offset="45%" stopColor="#94a3b8" stopOpacity="0.78" />
+            <stop offset="100%" stopColor="#334155" stopOpacity="0.95" />
+          </linearGradient>
+        </defs>
 
-      {/* Естественный многослойный снег */}
-      <div className="pointer-events-none absolute inset-0 overflow-hidden z-10">
-        {snowflakes.map((flake) => (
-          <div
-            key={flake.id}
-            className="absolute top-0"
-            style={{
-              left: `${flake.left}%`,
-              animation: `snowDrop ${flake.duration}s linear infinite`,
-              animationDelay: `${flake.delay}s`,
-            }}
-          >
-            <div
-              className="rounded-full"
-              style={{
-                width: `${flake.size}px`,
-                height: `${flake.size}px`,
-                backgroundColor: flake.color,
-                opacity: flake.opacity,
-                filter: flake.blur !== '0px' ? `blur(${flake.blur})` : undefined,
-                boxShadow: `0 0 ${flake.size * 2}px ${flake.color}`,
-                animation: `snowSway ${flake.swayDuration}s ease-in-out infinite`,
-              }}
-            />
-          </div>
-        ))}
-      </div>
+        {/* Мягкая лунная дымка у горизонта */}
+        <rect width="1440" height="900" fill="url(#moonMist)" />
+
+        {/* Дальний слой леса (приглушённый) */}
+        <g fill="#0c1a2a" opacity="0.72">
+          <polygon points="40,760 85,540 130,760" />
+          <polygon points="105,760 160,480 215,760" />
+          <polygon points="190,760 235,550 280,760" />
+          <polygon points="265,760 325,470 385,760" />
+          <polygon points="360,760 405,565 450,760" />
+          <polygon points="440,760 490,515 540,760" />
+          <polygon points="900,760 950,510 1000,760" />
+          <polygon points="980,760 1030,560 1080,760" />
+          <polygon points="1055,760 1115,475 1175,760" />
+          <polygon points="1160,760 1205,545 1250,760" />
+          <polygon points="1225,760 1285,485 1345,760" />
+          <polygon points="1320,760 1375,540 1430,760" />
+        </g>
+
+        {/* Ближний слой леса по бокам */}
+        <g fill="#07111d" opacity="0.92">
+          <polygon points="-30,800 35,470 100,800" />
+          <polygon points="55,800 125,420 195,800" />
+          <polygon points="165,800 220,510 275,800" />
+          <polygon points="245,800 295,575 345,800" />
+          <polygon points="1100,800 1150,570 1200,800" />
+          <polygon points="1170,800 1230,505 1290,800" />
+          <polygon points="1255,800 1325,430 1395,800" />
+          <polygon points="1350,800 1415,480 1480,800" />
+        </g>
+
+        {/* Дальний снежный склон */}
+        <path
+          d="M0,795 Q280,745 580,785 T1160,775 Q1320,765 1440,790 L1440,900 L0,900 Z"
+          fill="url(#snowHillFar)"
+        />
+
+        {/* Ближний слой лежащего снега внизу */}
+        <path
+          d="M0,835 Q220,795 490,825 T1020,820 Q1260,800 1440,835 L1440,900 L0,900 Z"
+          fill="url(#snowHillNear)"
+        />
+      </svg>
+
+      {/* Правдоподобный живой снег на Canvas */}
+      <SnowCanvas />
 
       {toast && (
         <div className="fixed top-6 left-1/2 -translate-x-1/2 z-40 animate-bounce">
@@ -451,8 +484,8 @@ function TreeScreen() {
         </div>
       )}
 
-      <div className="absolute top-6 left-8 z-20">
-        <h1 className="text-2xl md:text-3xl font-bold tracking-tight text-amber-200 drop-shadow-[0_2px_12px_rgba(251,191,36,0.35)]">
+      <div className="absolute top-6 left-8 z-30">
+        <h1 className="text-2xl md:text-3xl font-bold tracking-tight text-amber-100 drop-shadow-[0_2px_12px_rgba(0,0,0,0.6)]">
           С Новым 2027 Годом! ✨
         </h1>
         <p className="text-slate-300/80 text-sm mt-1">
@@ -461,7 +494,7 @@ function TreeScreen() {
       </div>
 
       {showQr ? (
-        <div className="absolute top-6 right-8 z-20 bg-slate-900/75 backdrop-blur-md border border-amber-300/25 p-4 rounded-2xl shadow-2xl flex flex-col items-center">
+        <div className="absolute top-6 right-8 z-30 bg-slate-950/75 backdrop-blur-md border border-white/15 p-4 rounded-2xl shadow-2xl flex flex-col items-center">
           <button
             onClick={() => setShowQr(false)}
             className="self-end text-slate-400 hover:text-white mb-1"
@@ -470,14 +503,14 @@ function TreeScreen() {
             <X className="w-4 h-4" />
           </button>
           <img src={qrImageUrl} alt="QR" className="w-36 h-36 rounded-xl bg-white p-1" />
-          <span className="text-xs font-semibold text-amber-200 mt-2.5 text-center">
+          <span className="text-xs font-semibold text-amber-100 mt-2.5 text-center">
             Сканируй и вешай<br />свой видео-шар!
           </span>
         </div>
       ) : (
         <button
           onClick={() => setShowQr(true)}
-          className="absolute top-6 right-8 z-20 p-3 rounded-2xl bg-slate-900/70 backdrop-blur border border-white/10 text-amber-300 hover:bg-slate-800 transition"
+          className="absolute top-6 right-8 z-30 p-3 rounded-2xl bg-slate-950/70 backdrop-blur border border-white/15 text-amber-200 hover:bg-slate-900 transition"
           title="Показать QR-код"
         >
           <QrCode className="w-6 h-6" />
@@ -487,7 +520,7 @@ function TreeScreen() {
       {/* Центральная ёлка */}
       <div className="relative w-full h-full flex items-center justify-center z-10">
         <div className="relative h-[92vh] aspect-[3/4] max-w-[95vw]">
-          <svg viewBox="0 0 600 800" className="w-full h-full drop-shadow-[0_25px_55px_rgba(0,0,0,0.65)]">
+          <svg viewBox="0 0 600 800" className="w-full h-full drop-shadow-[0_25px_55px_rgba(0,0,0,0.7)]">
             <defs>
               <linearGradient id="pineDeep" x1="0" y1="0" x2="0" y2="1">
                 <stop offset="0%" stopColor="#0f5132" />
@@ -508,10 +541,13 @@ function TreeScreen() {
               </linearGradient>
             </defs>
 
+            {/* Мягкая тень под ёлкой на снегу */}
+            <ellipse cx="300" cy="752" rx="135" ry="20" fill="#040a14" opacity="0.55" />
+
             {/* Ствол */}
             <rect x="272" y="665" width="56" height="90" rx="10" fill="url(#trunkGrad)" />
 
-            {/* Ярусы хвои с мягкими изогнутыми ветвями */}
+            {/* Ярусы хвои */}
             <path d="M300,320 Q180,520 82,680 Q190,715 300,695 Q410,715 518,680 Q420,520 300,320 Z" fill="url(#pineDeep)" />
             <path d="M300,235 Q195,410 115,555 Q205,585 300,568 Q395,585 485,555 Q405,410 300,235 Z" fill="url(#pineMid)" />
             <path d="M300,155 Q220,300 155,420 Q225,445 300,432 Q375,445 445,420 Q380,300 300,155 Z" fill="url(#pineDeep)" />
@@ -523,7 +559,7 @@ function TreeScreen() {
             <path d="M125,530 Q300,600 475,530" fill="none" stroke="#fde68a" strokeWidth="2.5" strokeDasharray="3 10" opacity="0.6" />
             <path d="M95,660 Q300,730 505,660" fill="none" stroke="#fde68a" strokeWidth="2.5" strokeDasharray="3 10" opacity="0.55" />
 
-            {/* Звезда на макушке */}
+            {/* Звезда */}
             <polygon
               points="300,24 313,60 352,60 321,82 332,118 300,96 268,118 279,82 248,60 287,60"
               fill="#fde047"
@@ -615,7 +651,7 @@ function TreeScreen() {
 
       <button
         onClick={handleClearAll}
-        className="absolute bottom-4 right-4 z-20 p-2 rounded-lg text-slate-500 hover:text-rose-400 transition"
+        className="absolute bottom-4 right-4 z-30 p-2 rounded-lg text-slate-500 hover:text-rose-400 transition"
         title="Очистить ёлку"
       >
         <Trash2 className="w-4 h-4" />
