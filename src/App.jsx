@@ -2,46 +2,45 @@ import React, { useState, useEffect, useRef } from 'react';
 import { Video, Sparkles, Upload, X, Volume2, QrCode, Trash2, CheckCircle2 } from 'lucide-react';
 
 const ORNAMENT_SLOTS = [
-  { top: 23, left: 50 },
-  { top: 31, left: 43 }, { top: 32, left: 57 },
-  { top: 40, left: 38 }, { top: 39, left: 50 }, { top: 41, left: 62 },
-  { top: 49, left: 33 }, { top: 48, left: 44 }, { top: 50, left: 56 }, { top: 49, left: 67 },
-  { top: 58, left: 28 }, { top: 57, left: 39 }, { top: 59, left: 50 }, { top: 58, left: 61 }, { top: 59, left: 72 },
-  { top: 68, left: 24 }, { top: 67, left: 35 }, { top: 69, left: 46 }, { top: 68, left: 56 }, { top: 67, left: 67 }, { top: 69, left: 76 },
-  { top: 77, left: 31 }, { top: 78, left: 50 }, { top: 77, left: 69 },
+  { top: 24, left: 50 },
+  { top: 32, left: 42 }, { top: 33, left: 58 },
+  { top: 41, left: 37 }, { top: 40, left: 50 }, { top: 42, left: 63 },
+  { top: 50, left: 31 }, { top: 49, left: 44 }, { top: 51, left: 56 }, { top: 50, left: 69 },
+  { top: 59, left: 26 }, { top: 58, left: 38 }, { top: 60, left: 50 }, { top: 59, left: 62 }, { top: 60, left: 74 },
+  { top: 69, left: 22 }, { top: 68, left: 34 }, { top: 70, left: 45 }, { top: 69, left: 56 }, { top: 68, left: 67 }, { top: 70, left: 78 },
+  { top: 78, left: 31 }, { top: 79, left: 50 }, { top: 78, left: 69 },
 ];
 
-const RIM_COLORS = [
-  'border-amber-300/90 shadow-amber-400/40',
-  'border-rose-400/90 shadow-rose-500/40',
-  'border-sky-300/90 shadow-sky-400/40',
-  'border-emerald-300/90 shadow-emerald-400/40',
+const RIM_STYLES = [
+  { border: 'border-amber-200/80', glow: '0 8px 24px rgba(251,191,36,0.35)' },
+  { border: 'border-rose-300/80', glow: '0 8px 24px rgba(244,63,94,0.35)' },
+  { border: 'border-sky-200/80', glow: '0 8px 24px rgba(56,189,248,0.35)' },
+  { border: 'border-emerald-200/80', glow: '0 8px 24px rgba(16,185,129,0.35)' },
 ];
 
 const FAIRY_LIGHTS = [
-  { top: 20, left: 48, color: '#fde68a', delay: 0 },
-  { top: 26, left: 54, color: '#fca5a5', delay: 0.6 },
-  { top: 29, left: 41, color: '#fef08a', delay: 1.2 },
-  { top: 35, left: 49, color: '#bae6fd', delay: 0.3 },
-  { top: 36, left: 59, color: '#fde68a', delay: 1.7 },
-  { top: 43, left: 35, color: '#fca5a5', delay: 0.9 },
-  { top: 44, left: 47, color: '#fef08a', delay: 2.1 },
-  { top: 45, left: 63, color: '#fde68a', delay: 0.4 },
-  { top: 52, left: 31, color: '#bae6fd', delay: 1.5 },
-  { top: 53, left: 42, color: '#fde68a', delay: 0.8 },
-  { top: 54, left: 54, color: '#fca5a5', delay: 1.9 },
-  { top: 53, left: 68, color: '#fef08a', delay: 0.2 },
-  { top: 62, left: 26, color: '#fde68a', delay: 1.1 },
-  { top: 63, left: 37, color: '#bae6fd', delay: 2.3 },
-  { top: 62, left: 49, color: '#fef08a', delay: 0.5 },
-  { top: 64, left: 61, color: '#fca5a5', delay: 1.4 },
-  { top: 63, left: 73, color: '#fde68a', delay: 0.7 },
-  { top: 72, left: 22, color: '#fef08a', delay: 1.8 },
-  { top: 73, left: 34, color: '#fca5a5', delay: 0.1 },
-  { top: 72, left: 45, color: '#fde68a', delay: 1.3 },
-  { top: 74, left: 58, color: '#bae6fd', delay: 2.0 },
-  { top: 73, left: 70, color: '#fef08a', delay: 0.6 },
-  { top: 75, left: 79, color: '#fde68a', delay: 1.6 },
+  { top: 21, left: 48, color: '#fde68a', delay: 0 },
+  { top: 27, left: 55, color: '#fef08a', delay: 0.6 },
+  { top: 30, left: 40, color: '#fde68a', delay: 1.2 },
+  { top: 36, left: 50, color: '#fffbeb', delay: 0.3 },
+  { top: 38, left: 60, color: '#fde68a', delay: 1.7 },
+  { top: 44, left: 34, color: '#fef08a', delay: 0.9 },
+  { top: 46, left: 47, color: '#fde68a', delay: 2.1 },
+  { top: 47, left: 64, color: '#fffbeb', delay: 0.4 },
+  { top: 53, left: 29, color: '#fde68a', delay: 1.5 },
+  { top: 55, left: 42, color: '#fef08a', delay: 0.8 },
+  { top: 56, left: 55, color: '#fde68a', delay: 1.9 },
+  { top: 55, left: 70, color: '#fffbeb', delay: 0.2 },
+  { top: 64, left: 24, color: '#fde68a', delay: 1.1 },
+  { top: 65, left: 37, color: '#fef08a', delay: 2.3 },
+  { top: 64, left: 50, color: '#fde68a', delay: 0.5 },
+  { top: 66, left: 63, color: '#fffbeb', delay: 1.4 },
+  { top: 65, left: 75, color: '#fde68a', delay: 0.7 },
+  { top: 74, left: 20, color: '#fef08a', delay: 1.8 },
+  { top: 75, left: 34, color: '#fde68a', delay: 0.1 },
+  { top: 74, left: 46, color: '#fffbeb', delay: 1.3 },
+  { top: 76, left: 59, color: '#fde68a', delay: 2.0 },
+  { top: 75, left: 72, color: '#fef08a', delay: 0.6 },
 ];
 
 function playChime() {
@@ -78,9 +77,8 @@ function SnowCanvas() {
     resize();
     window.addEventListener('resize', resize);
 
-    const count = 150;
-    const flakes = Array.from({ length: count }, () => {
-      const depth = Math.random(); // 0 = далеко, 1 = близко
+    const flakes = Array.from({ length: 150 }, () => {
+      const depth = Math.random();
       return {
         x: Math.random() * canvas.width,
         y: Math.random() * canvas.height,
@@ -383,13 +381,13 @@ function TreeScreen() {
     <div
       className="relative w-screen h-screen overflow-hidden text-white select-none"
       style={{
-        background: 'linear-gradient(180deg, #060b14 0%, #0d1b2c 52%, #152b3d 82%, #1a3347 100%)',
+        background: 'linear-gradient(180deg, #050a13 0%, #0b1828 52%, #13283a 82%, #193146 100%)',
       }}
     >
       <style>{`
         @keyframes sway {
-          0%, 100% { transform: translate(-50%, -50%) rotate(-2.2deg); }
-          50% { transform: translate(-50%, -50%) rotate(2.2deg); }
+          0%, 100% { transform: translate(-50%, -50%) rotate(-2deg); }
+          50% { transform: translate(-50%, -50%) rotate(2deg); }
         }
         @keyframes popIn {
           0% { transform: translate(-50%, -50%) scale(0); opacity: 0; }
@@ -397,25 +395,31 @@ function TreeScreen() {
           100% { transform: translate(-50%, -50%) scale(1); opacity: 1; }
         }
         @keyframes twinkle {
-          0%, 100% { opacity: 0.35; transform: scale(0.85); }
-          50% { opacity: 1; transform: scale(1.25); }
+          0%, 100% { opacity: 0.25; transform: scale(0.8); }
+          50% { opacity: 0.95; transform: scale(1.25); }
         }
         .ornament-ball {
-          animation: popIn 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) forwards, sway 4.5s ease-in-out infinite 0.6s;
+          animation: popIn 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) forwards, sway 4.8s ease-in-out infinite 0.6s;
+        }
+        .glass-bauble {
+          box-shadow:
+            inset 0 -10px 18px rgba(0, 0, 0, 0.65),
+            inset 0 4px 10px rgba(255, 255, 255, 0.45),
+            inset -4px -4px 12px rgba(255, 230, 170, 0.2);
         }
       `}</style>
 
-      {/* Фон: ночной зимний лес в дымке и сугробы внизу */}
+      {/* Фон: ночной зимний лес в дымке и сугробы */}
       <svg
         viewBox="0 0 1440 900"
         preserveAspectRatio="xMidYMax slice"
         className="pointer-events-none absolute inset-0 w-full h-full z-0"
       >
         <defs>
-          <radialGradient id="moonMist" cx="50%" cy="62%" r="48%">
-            <stop offset="0%" stopColor="#38bdf8" stopOpacity="0.13" />
-            <stop offset="55%" stopColor="#1e3a5f" stopOpacity="0.06" />
-            <stop offset="100%" stopColor="#060b14" stopOpacity="0" />
+          <radialGradient id="treeWarmGlow" cx="50%" cy="54%" r="38%">
+            <stop offset="0%" stopColor="#fbbf24" stopOpacity="0.16" />
+            <stop offset="45%" stopColor="#38bdf8" stopOpacity="0.07" />
+            <stop offset="100%" stopColor="#050a13" stopOpacity="0" />
           </radialGradient>
           <linearGradient id="snowHillFar" x1="0" y1="0" x2="0" y2="1">
             <stop offset="0%" stopColor="#94a3b8" stopOpacity="0.45" />
@@ -428,10 +432,8 @@ function TreeScreen() {
           </linearGradient>
         </defs>
 
-        {/* Мягкая лунная дымка у горизонта */}
-        <rect width="1440" height="900" fill="url(#moonMist)" />
+        <rect width="1440" height="900" fill="url(#treeWarmGlow)" />
 
-        {/* Дальний слой леса (приглушённый) */}
         <g fill="#0c1a2a" opacity="0.72">
           <polygon points="40,760 85,540 130,760" />
           <polygon points="105,760 160,480 215,760" />
@@ -447,7 +449,6 @@ function TreeScreen() {
           <polygon points="1320,760 1375,540 1430,760" />
         </g>
 
-        {/* Ближний слой леса по бокам */}
         <g fill="#07111d" opacity="0.92">
           <polygon points="-30,800 35,470 100,800" />
           <polygon points="55,800 125,420 195,800" />
@@ -459,20 +460,17 @@ function TreeScreen() {
           <polygon points="1350,800 1415,480 1480,800" />
         </g>
 
-        {/* Дальний снежный склон */}
         <path
           d="M0,795 Q280,745 580,785 T1160,775 Q1320,765 1440,790 L1440,900 L0,900 Z"
           fill="url(#snowHillFar)"
         />
-
-        {/* Ближний слой лежащего снега внизу */}
         <path
           d="M0,835 Q220,795 490,825 T1020,820 Q1260,800 1440,835 L1440,900 L0,900 Z"
           fill="url(#snowHillNear)"
         />
       </svg>
 
-      {/* Правдоподобный живой снег на Canvas */}
+      {/* Живой снег */}
       <SnowCanvas />
 
       {toast && (
@@ -485,7 +483,7 @@ function TreeScreen() {
       )}
 
       <div className="absolute top-6 left-8 z-30">
-        <h1 className="text-2xl md:text-3xl font-bold tracking-tight text-amber-100 drop-shadow-[0_2px_12px_rgba(0,0,0,0.6)]">
+        <h1 className="text-2xl md:text-3xl font-bold tracking-tight text-amber-100 drop-shadow-[0_2px_12px_rgba(0,0,0,0.65)]">
           С Новым 2027 Годом! ✨
         </h1>
         <p className="text-slate-300/80 text-sm mt-1">
@@ -517,61 +515,28 @@ function TreeScreen() {
         </button>
       )}
 
-      {/* Центральная ёлка */}
+      {/* Центральная реалистичная ель */}
       <div className="relative w-full h-full flex items-center justify-center z-10">
-        <div className="relative h-[92vh] aspect-[3/4] max-w-[95vw]">
-          <svg viewBox="0 0 600 800" className="w-full h-full drop-shadow-[0_25px_55px_rgba(0,0,0,0.7)]">
-            <defs>
-              <linearGradient id="pineDeep" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor="#0f5132" />
-                <stop offset="100%" stopColor="#042416" />
-              </linearGradient>
-              <linearGradient id="pineMid" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor="#196f45" />
-                <stop offset="100%" stopColor="#083a24" />
-              </linearGradient>
-              <linearGradient id="pineTop" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor="#228b57" />
-                <stop offset="100%" stopColor="#0b462b" />
-              </linearGradient>
-              <linearGradient id="trunkGrad" x1="0" y1="0" x2="1" y2="0">
-                <stop offset="0%" stopColor="#3b1808" />
-                <stop offset="50%" stopColor="#5c280e" />
-                <stop offset="100%" stopColor="#2b1004" />
-              </linearGradient>
-            </defs>
+        <div className="relative h-[94vh] aspect-[3/4] max-w-[95vw]">
+          {/* Мягкая тень на сугробе под стволом */}
+          <div
+            className="pointer-events-none absolute bottom-[3.5%] left-1/2 -translate-x-1/2 w-[48%] h-[5%] rounded-full"
+            style={{
+              background: 'radial-gradient(ellipse at center, rgba(2,6,14,0.72) 0%, transparent 72%)',
+            }}
+          />
 
-            {/* Мягкая тень под ёлкой на снегу */}
-            <ellipse cx="300" cy="752" rx="135" ry="20" fill="#040a14" opacity="0.55" />
+          <img
+            src="/tree.png"
+            alt="Новогодняя ёлка"
+            className="w-full h-full object-contain pointer-events-none select-none drop-shadow-[0_24px_45px_rgba(0,0,0,0.75)]"
+          />
 
-            {/* Ствол */}
-            <rect x="272" y="665" width="56" height="90" rx="10" fill="url(#trunkGrad)" />
-
-            {/* Ярусы хвои */}
-            <path d="M300,320 Q180,520 82,680 Q190,715 300,695 Q410,715 518,680 Q420,520 300,320 Z" fill="url(#pineDeep)" />
-            <path d="M300,235 Q195,410 115,555 Q205,585 300,568 Q395,585 485,555 Q405,410 300,235 Z" fill="url(#pineMid)" />
-            <path d="M300,155 Q220,300 155,420 Q225,445 300,432 Q375,445 445,420 Q380,300 300,155 Z" fill="url(#pineDeep)" />
-            <path d="M300,85 Q245,195 202,285 Q250,305 300,295 Q350,305 398,285 Q355,195 300,85 Z" fill="url(#pineTop)" />
-
-            {/* Тёплые гирлянды */}
-            <path d="M210,265 Q300,315 390,265" fill="none" stroke="#fde68a" strokeWidth="2.5" strokeDasharray="3 10" opacity="0.65" />
-            <path d="M165,395 Q300,455 435,395" fill="none" stroke="#fde68a" strokeWidth="2.5" strokeDasharray="3 10" opacity="0.6" />
-            <path d="M125,530 Q300,600 475,530" fill="none" stroke="#fde68a" strokeWidth="2.5" strokeDasharray="3 10" opacity="0.6" />
-            <path d="M95,660 Q300,730 505,660" fill="none" stroke="#fde68a" strokeWidth="2.5" strokeDasharray="3 10" opacity="0.55" />
-
-            {/* Звезда */}
-            <polygon
-              points="300,24 313,60 352,60 321,82 332,118 300,96 268,118 279,82 248,60 287,60"
-              fill="#fde047"
-              className="drop-shadow-[0_0_24px_rgba(253,224,71,0.95)]"
-            />
-          </svg>
-
-          {/* Мерцающие огоньки гирлянды */}
+          {/* Лёгкое мерцание поверх огоньков гирлянды */}
           {FAIRY_LIGHTS.map((light, i) => (
             <div
               key={i}
-              className="pointer-events-none absolute w-2.5 h-2.5 rounded-full"
+              className="pointer-events-none absolute w-2 h-2 rounded-full"
               style={{
                 top: `${light.top}%`,
                 left: `${light.left}%`,
@@ -583,10 +548,10 @@ function TreeScreen() {
             />
           ))}
 
-          {/* Видео-шары гостей */}
+          {/* Стеклянные видео-шары гостей */}
           {ornaments.map((item, idx) => {
             const slot = ORNAMENT_SLOTS[item.slot_index % ORNAMENT_SLOTS.length];
-            const rimColor = RIM_COLORS[idx % RIM_COLORS.length];
+            const rim = RIM_STYLES[idx % RIM_STYLES.length];
 
             return (
               <div
@@ -595,10 +560,15 @@ function TreeScreen() {
                 style={{ top: `${slot.top}%`, left: `${slot.left}%` }}
                 className="ornament-ball absolute z-20 cursor-pointer group flex flex-col items-center"
               >
-                <div className="w-[1.5px] h-3.5 bg-amber-200/70" />
-                <div className="w-3.5 h-2.5 bg-gradient-to-b from-amber-200 to-amber-500 rounded-t-sm -mb-0.5 shadow" />
+                {/* Ниточка и металлическая золотая корона шара */}
+                <div className="w-[1.5px] h-3.5 bg-gradient-to-b from-amber-100/20 to-amber-200/80" />
+                <div className="w-2.5 h-2.5 rounded-full border-[1.5px] border-amber-200/90 -mb-1" />
+                <div className="w-4 h-2.5 bg-gradient-to-r from-amber-600 via-yellow-200 to-amber-600 rounded-t-[4px] border-b border-amber-900/60 -mb-0.5 z-10 shadow-sm" />
+
+                {/* Сам стеклянный шар */}
                 <div
-                  className={`w-16 h-16 md:w-20 md:h-20 rounded-full overflow-hidden border-[3px] ${rimColor} shadow-2xl bg-slate-900 group-hover:scale-125 transition-transform duration-300 relative`}
+                  style={{ boxShadow: rim.glow }}
+                  className={`w-16 h-16 md:w-20 md:h-20 rounded-full overflow-hidden border-[2.5px] ${rim.border} bg-slate-900 group-hover:scale-125 transition-transform duration-300 relative`}
                 >
                   <video
                     src={item.video_url}
@@ -608,8 +578,29 @@ function TreeScreen() {
                     playsInline
                     className="w-full h-full object-cover scale-x-[-1]"
                   />
-                  <div className="pointer-events-none absolute inset-0 rounded-full bg-gradient-to-tr from-black/25 via-transparent to-white/35" />
+
+                  {/* Внутренняя сферическая тень стекла */}
+                  <div className="glass-bauble pointer-events-none absolute inset-0 rounded-full" />
+
+                  {/* Верхний глянцевый блик (эффект стеклянного купола) */}
+                  <div
+                    className="pointer-events-none absolute top-[7%] left-[14%] w-[46%] h-[28%] rounded-full -rotate-[24deg]"
+                    style={{
+                      background:
+                        'linear-gradient(180deg, rgba(255,255,255,0.68) 0%, rgba(255,255,255,0.12) 65%, transparent 100%)',
+                    }}
+                  />
+
+                  {/* Мягкий нижний рефлекс от огней ёлки */}
+                  <div
+                    className="pointer-events-none absolute bottom-[8%] right-[16%] w-[32%] h-[14%] rounded-full -rotate-[24deg]"
+                    style={{
+                      background: 'rgba(254, 240, 138, 0.28)',
+                      filter: 'blur(2px)',
+                    }}
+                  />
                 </div>
+
                 <span className="mt-1 px-2.5 py-0.5 rounded-full bg-slate-950/80 backdrop-blur-sm border border-white/15 text-[11px] font-medium text-amber-50 whitespace-nowrap shadow">
                   {item.author_name}
                 </span>
@@ -626,13 +617,21 @@ function TreeScreen() {
           className="fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex flex-col items-center justify-center p-6"
         >
           <div onClick={(e) => e.stopPropagation()} className="relative flex flex-col items-center">
-            <div className="w-72 h-72 md:w-96 md:h-96 rounded-full overflow-hidden border-8 border-amber-300 shadow-[0_0_80px_rgba(251,191,36,0.45)] bg-slate-900">
+            <div className="relative w-72 h-72 md:w-96 md:h-96 rounded-full overflow-hidden border-[6px] border-amber-200/90 shadow-[0_0_80px_rgba(251,191,36,0.4)] bg-slate-900">
               <video
                 src={activeOrnament.video_url}
                 autoPlay
                 loop
                 playsInline
                 className="w-full h-full object-cover scale-x-[-1]"
+              />
+              <div className="glass-bauble pointer-events-none absolute inset-0 rounded-full" />
+              <div
+                className="pointer-events-none absolute top-[6%] left-[15%] w-[42%] h-[22%] rounded-full -rotate-[24deg]"
+                style={{
+                  background:
+                    'linear-gradient(180deg, rgba(255,255,255,0.38) 0%, rgba(255,255,255,0.05) 70%, transparent 100%)',
+                }}
               />
             </div>
             <div className="mt-5 px-6 py-2.5 rounded-full bg-amber-300 text-slate-950 font-bold text-xl flex items-center gap-2 shadow-lg">
