@@ -1,3 +1,5 @@
+const ADMIN_PIN = '2027'; // <-- Поменяй на свой секретный PIN, если хочешь
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
@@ -55,9 +57,28 @@ export default {
       }
     }
 
-    // 3. Очистка ёлки
+    // 3. Удаление всех шаров ИЛИ одного конкретного (?id=...) — только с PIN
     if (url.pathname === '/api/ornaments' && request.method === 'DELETE') {
+      const pin = request.headers.get('x-admin-pin') || '';
+      const expectedPin = env.ADMIN_PIN || ADMIN_PIN;
+
+      if (pin !== expectedPin) {
+        return Response.json({ error: 'Неверный PIN-код' }, { status: 403 });
+      }
+
+      const targetId = url.searchParams.get('id');
       const list = (await env.ORNAMENTS_KV.get('list', { type: 'json' })) || [];
+
+      if (targetId) {
+        const target = list.find((item) => item.id === targetId);
+        if (target && target.file_name) {
+          await env.ORNAMENTS_KV.delete(`video:${target.file_name}`);
+        }
+        const updated = list.filter((item) => item.id !== targetId);
+        await env.ORNAMENTS_KV.put('list', JSON.stringify(updated));
+        return Response.json({ ok: true, list: updated });
+      }
+
       await Promise.all(list.map((item) => item.file_name && env.ORNAMENTS_KV.delete(`video:${item.file_name}`)));
       await env.ORNAMENTS_KV.put('list', JSON.stringify([]));
       return Response.json({ ok: true });

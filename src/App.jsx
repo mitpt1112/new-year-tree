@@ -1,5 +1,5 @@
-import React, { useState, useEffect, useRef } from 'react';
-import { Video, Sparkles, Upload, X, Volume2, QrCode, Trash2, CheckCircle2 } from 'lucide-react';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
+import { Video, Sparkles, Upload, X, Volume2, QrCode, Trash2, CheckCircle2, Dices } from 'lucide-react';
 
 const ORNAMENT_SLOTS = [
   { top: 24, left: 50 },
@@ -26,6 +26,22 @@ function playChime() {
       osc.start(ctx.currentTime + i * 0.08);
       osc.stop(ctx.currentTime + i * 0.08 + 0.65);
     });
+  } catch (e) {}
+}
+
+function playTick() {
+  try {
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(880, ctx.currentTime);
+    gain.gain.setValueAtTime(0.05, ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.05);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(ctx.currentTime);
+    osc.stop(ctx.currentTime + 0.06);
   } catch (e) {}
 }
 
@@ -314,24 +330,102 @@ function TreeScreen() {
   const [ornaments, setOrnaments] = useState([]);
   const [toast, setToast] = useState(null);
   const [activeOrnament, setActiveOrnament] = useState(null);
+  const [isPremiere, setIsPremiere] = useState(false);
   const [showQr, setShowQr] = useState(() => typeof window !== 'undefined' && window.innerWidth >= 768);
+  const [highlightedId, setHighlightedId] = useState(null);
+  const [isSpinning, setIsSpinning] = useState(false);
+
   const knownIdsRef = useRef(new Set());
   const isFirstLoadRef = useRef(true);
   const toastTimerRef = useRef(null);
+  const premiereTimerRef = useRef(null);
 
   const guestUrl = `${window.location.origin}/`;
   const qrImageUrl = `https://api.qrserver.com/v1/create-qr-code/?size=220x220&bgcolor=ffffff&color=000000&margin=10&data=${encodeURIComponent(
     guestUrl
   )}`;
 
-  const triggerToast = (authorName) => {
-    setToast(authorName);
+  const closeModal = useCallback(() => {
+    setActiveOrnament(null);
+    setIsPremiere(false);
+    if (premiereTimerRef.current) clearTimeout(premiereTimerRef.current);
+  }, []);
+
+  const triggerPremiere = useCallback((item) => {
+    setToast(item.author_name);
     playChime();
+
     if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
-    toastTimerRef.current = setTimeout(() => {
-      setToast(null);
-    }, 6000);
-  };
+    toastTimerRef.current = setTimeout(() => setToast(null), 6000);
+
+    // Авто-премьера нового шара по центру на 12 секунд
+    setActiveOrnament(item);
+    setIsPremiere(true);
+    if (premiereTimerRef.current) clearTimeout(premiereTimerRef.current);
+    premiereTimerRef.current = setTimeout(() => {
+      setActiveOrnament(null);
+      setIsPremiere(false);
+    }, 12000);
+  }, []);
+
+  const runRoulette = useCallback(() => {
+    if (isSpinning || ornaments.length === 0) return;
+
+    if (ornaments.length === 1) {
+      playChime();
+      setActiveOrnament(ornaments[0]);
+      setIsPremiere(false);
+      return;
+    }
+
+    setIsSpinning(true);
+    closeModal();
+
+    const totalSteps = 16 + Math.floor(Math.random() * 6);
+    let step = 0;
+    let lastIdx = -1;
+
+    const nextStep = () => {
+      let idx = Math.floor(Math.random() * ornaments.length);
+      if (idx === lastIdx) idx = (idx + 1) % ornaments.length;
+      lastIdx = idx;
+
+      const current = ornaments[idx];
+      setHighlightedId(current.id);
+      playTick();
+      step++;
+
+      if (step < totalSteps) {
+        // Плавное замедление под конец
+        const delay = 75 + Math.pow(step / totalSteps, 2.2) * 320;
+        setTimeout(nextStep, delay);
+      } else {
+        setTimeout(() => {
+          setHighlightedId(null);
+          setIsSpinning(false);
+          playChime();
+          setActiveOrnament(current);
+          setIsPremiere(false);
+        }, 450);
+      }
+    };
+
+    nextStep();
+  }, [isSpinning, ornaments, closeModal]);
+
+  // Запуск рулетки по пробелу, закрытие окна по Escape
+  useEffect(() => {
+    const onKeyDown = (e) => {
+      if (e.code === 'Space' && !activeOrnament && !isSpinning) {
+        e.preventDefault();
+        runRoulette();
+      } else if (e.code === 'Escape' && activeOrnament) {
+        closeModal();
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [activeOrnament, isSpinning, runRoulette, closeModal]);
 
   useEffect(() => {
     const syncOrnaments = async () => {
@@ -343,7 +437,7 @@ function TreeScreen() {
         if (!isFirstLoadRef.current) {
           const newlyAdded = data.filter((item) => !knownIdsRef.current.has(item.id));
           if (newlyAdded.length > 0) {
-            triggerToast(newlyAdded[newlyAdded.length - 1].author_name);
+            triggerPremiere(newlyAdded[newlyAdded.length - 1]);
           }
         }
 
@@ -356,13 +450,49 @@ function TreeScreen() {
     syncOrnaments();
     const interval = setInterval(syncOrnaments, 2500);
     return () => clearInterval(interval);
-  }, []);
+  }, [triggerPremiere]);
 
   const handleClearAll = async () => {
-    if (!window.confirm('Удалить все шары с ёлки?')) return;
-    await fetch('/api/ornaments', { method: 'DELETE' });
-    knownIdsRef.current = new Set();
-    setOrnaments([]);
+    const pin = window.prompt('Введи админ-PIN, чтобы очистить всю ёлку:');
+    if (!pin) return;
+
+    const res = await fetch('/api/ornaments', {
+      method: 'DELETE',
+      headers: { 'x-admin-pin': pin.trim() },
+    });
+
+    if (res.status === 403) {
+      window.alert('Неверный PIN-код! Шары остались на месте.');
+      return;
+    }
+
+    if (res.ok) {
+      knownIdsRef.current = new Set();
+      setOrnaments([]);
+      closeModal();
+    }
+  };
+
+  const handleDeleteOne = async (id) => {
+    const pin = window.prompt('Введи админ-PIN, чтобы удалить этот шар:');
+    if (!pin) return;
+
+    const res = await fetch(`/api/ornaments?id=${encodeURIComponent(id)}`, {
+      method: 'DELETE',
+      headers: { 'x-admin-pin': pin.trim() },
+    });
+
+    if (res.status === 403) {
+      window.alert('Неверный PIN-код!');
+      return;
+    }
+
+    if (res.ok) {
+      const data = await res.json();
+      knownIdsRef.current = new Set(data.list.map((i) => i.id));
+      setOrnaments(data.list);
+      closeModal();
+    }
   };
 
   return (
@@ -408,7 +538,7 @@ function TreeScreen() {
       <SnowCanvas />
 
       {toast && (
-        <div className="fixed top-4 md:top-6 left-1/2 -translate-x-1/2 z-40 animate-bounce w-max max-w-[90vw]">
+        <div className="fixed top-4 md:top-6 left-1/2 -translate-x-1/2 z-50 animate-bounce w-max max-w-[90vw]">
           <div className="px-5 py-2.5 md:px-7 md:py-3.5 rounded-full bg-gradient-to-r from-amber-400 via-yellow-300 to-amber-400 text-slate-950 font-extrabold text-base md:text-2xl shadow-[0_0_40px_rgba(251,191,36,0.6)] flex items-center gap-2 border-2 border-white">
             <span>🎄</span>
             <span>{toast} повесил(а) шар!</span>
@@ -452,7 +582,6 @@ function TreeScreen() {
       {/* Центральная ель */}
       <div className="relative w-full h-full flex items-end md:items-center justify-center pb-4 md:pb-0 z-10">
         <div className="relative h-[82dvh] md:h-[94vh] aspect-[3/4] max-w-[96vw]">
-          {/* Мягкая естественная тень на снегу */}
           <div
             className="pointer-events-none absolute bottom-[2%] left-1/2 -translate-x-1/2 w-[50%] h-[5%] rounded-full"
             style={{
@@ -467,24 +596,38 @@ function TreeScreen() {
             className="w-full h-full object-contain pointer-events-none select-none"
           />
 
-          {/* Чистые видео-шары без засветов */}
+          {/* Видео-шары */}
           {ornaments.map((item) => {
             const slot = ORNAMENT_SLOTS[item.slot_index % ORNAMENT_SLOTS.length];
+            const isHighlighted = highlightedId === item.id;
 
             return (
               <div
                 key={item.id}
-                onClick={() => setActiveOrnament(item)}
+                onClick={() => {
+                  if (!isSpinning) {
+                    setIsPremiere(false);
+                    setActiveOrnament(item);
+                  }
+                }}
                 style={{ top: `${slot.top}%`, left: `${slot.left}%` }}
-                className="ornament-ball absolute z-20 cursor-pointer group flex flex-col items-center"
+                className={`ornament-ball absolute cursor-pointer group flex flex-col items-center ${
+                  isHighlighted ? 'z-30' : 'z-20'
+                }`}
               >
                 <div className="w-[1px] h-2 md:h-3 bg-gradient-to-b from-amber-100/10 to-amber-200/75" />
                 <GlassBaubleCap />
 
                 <div
-                  className="w-11 h-11 sm:w-14 sm:h-14 md:w-20 md:h-20 rounded-full relative bg-slate-950 border border-amber-200/45 md:group-hover:scale-125 transition-transform duration-300"
+                  className={`w-11 h-11 sm:w-14 sm:h-14 md:w-20 md:h-20 rounded-full relative bg-slate-950 transition-all duration-150 ${
+                    isHighlighted
+                      ? 'scale-125 border-2 border-amber-300'
+                      : 'border border-amber-200/45 md:group-hover:scale-125'
+                  }`}
                   style={{
-                    boxShadow: '0 10px 20px rgba(0, 0, 0, 0.72)',
+                    boxShadow: isHighlighted
+                      ? '0 0 32px rgba(251, 191, 36, 0.95), 0 10px 20px rgba(0, 0, 0, 0.8)'
+                      : '0 10px 20px rgba(0, 0, 0, 0.72)',
                   }}
                 >
                   <div
@@ -517,13 +660,31 @@ function TreeScreen() {
         </div>
       </div>
 
-      {/* Модальное окно просмотра поздравления */}
+      {/* Кнопка «Случайный тост» (рулетка) */}
+      {ornaments.length > 0 && (
+        <button
+          onClick={runRoulette}
+          disabled={isSpinning}
+          className="absolute bottom-4 left-4 md:bottom-6 md:left-8 z-30 px-4 py-2.5 rounded-full bg-slate-950/75 hover:bg-slate-900/90 disabled:opacity-50 backdrop-blur-md border border-amber-200/25 text-amber-100 text-xs md:text-sm font-medium flex items-center gap-2 shadow-xl transition"
+          title="Запустить рулетку (Пробел)"
+        >
+          <Dices className={`w-4 h-4 text-amber-300 ${isSpinning ? 'animate-spin' : ''}`} />
+          <span>{isSpinning ? 'Выбираем тост...' : 'Случайный тост'}</span>
+        </button>
+      )}
+
+      {/* Модальное окно просмотра / авто-премьеры */}
       {activeOrnament && (
         <div
-          onClick={() => setActiveOrnament(null)}
-          className="fixed inset-0 z-50 bg-black/85 flex flex-col items-center justify-center p-6"
+          onClick={closeModal}
+          className="fixed inset-0 z-40 bg-black/85 flex flex-col items-center justify-center p-6"
         >
           <div onClick={(e) => e.stopPropagation()} className="relative flex flex-col items-center">
+            {isPremiere && (
+              <div className="mb-3 px-4 py-1 rounded-full bg-amber-400/20 border border-amber-300/40 text-amber-200 text-xs uppercase tracking-widest">
+                Новый шар на ёлке
+              </div>
+            )}
             <div
               className="relative w-64 h-64 sm:w-72 sm:h-72 md:w-96 md:h-96 rounded-full bg-slate-950 border-2 border-amber-200/50"
               style={{
@@ -547,20 +708,30 @@ function TreeScreen() {
               <Volume2 className="w-5 h-5" />
               <span>Поздравляет: {activeOrnament.author_name}</span>
             </div>
-            <button
-              onClick={() => setActiveOrnament(null)}
-              className="mt-4 text-sm text-slate-300 hover:text-white underline"
-            >
-              Закрыть
-            </button>
+            <div className="mt-4 flex items-center gap-5">
+              <button
+                onClick={closeModal}
+                className="text-sm text-slate-300 hover:text-white underline"
+              >
+                Закрыть
+              </button>
+              <button
+                onClick={() => handleDeleteOne(activeOrnament.id)}
+                className="text-xs text-slate-500 hover:text-rose-400 transition"
+                title="Удалить этот шар (требуется PIN)"
+              >
+                Удалить шар
+              </button>
+            </div>
           </div>
         </div>
       )}
 
+      {/* Кнопка полной очистки (защищена PIN-кодом на сервере) */}
       <button
         onClick={handleClearAll}
-        className="absolute bottom-4 right-4 z-30 p-2 rounded-lg text-slate-400/60 hover:text-rose-400 transition"
-        title="Очистить ёлку"
+        className="absolute bottom-4 right-4 z-30 p-2 rounded-lg text-slate-500/50 hover:text-rose-400 transition"
+        title="Очистить всю ёлку (требуется PIN)"
       >
         <Trash2 className="w-4 h-4" />
       </button>
