@@ -1,14 +1,14 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { Video, Sparkles, Upload, X, Volume2, QrCode, Trash2, CheckCircle2, Dices } from 'lucide-react';
 
+// 18 равномерно разнесённых слотов в шахматном порядке (шары и подписи не пересекаются)
 const ORNAMENT_SLOTS = [
-  { top: 24, left: 50 },
-  { top: 32, left: 42 }, { top: 33, left: 58 },
-  { top: 41, left: 37 }, { top: 40, left: 50 }, { top: 42, left: 63 },
-  { top: 50, left: 31 }, { top: 49, left: 44 }, { top: 51, left: 56 }, { top: 50, left: 69 },
-  { top: 59, left: 26 }, { top: 58, left: 38 }, { top: 60, left: 50 }, { top: 59, left: 62 }, { top: 60, left: 74 },
-  { top: 69, left: 22 }, { top: 68, left: 34 }, { top: 70, left: 45 }, { top: 69, left: 56 }, { top: 68, left: 67 }, { top: 70, left: 78 },
-  { top: 78, left: 31 }, { top: 79, left: 50 }, { top: 78, left: 69 },
+  { top: 22, left: 50 },
+  { top: 32, left: 40 }, { top: 33, left: 60 },
+  { top: 43, left: 32 }, { top: 42, left: 50 }, { top: 43, left: 68 },
+  { top: 54, left: 26 }, { top: 53, left: 42 }, { top: 54, left: 58 }, { top: 54, left: 74 },
+  { top: 65, left: 21 }, { top: 64, left: 36 }, { top: 65, left: 50 }, { top: 64, left: 64 }, { top: 65, left: 79 },
+  { top: 76, left: 30 }, { top: 77, left: 50 }, { top: 76, left: 70 },
 ];
 
 function playChime() {
@@ -116,7 +116,7 @@ function SnowCanvas() {
 
 function GlassBaubleCap() {
   return (
-    <svg viewBox="0 0 36 22" className="w-5 h-3 md:w-7 md:h-4 -mb-1 z-10">
+    <svg viewBox="0 0 36 22" className="w-4 h-2.5 md:w-6 md:h-3.5 -mb-1 z-10">
       <defs>
         <linearGradient id="goldCap" x1="0" y1="0" x2="1" y2="0">
           <stop offset="0%" stopColor="#78350f" />
@@ -171,11 +171,11 @@ function GuestUploadScreen() {
     setError('');
 
     try {
-      const res = await fetch("/api/ornaments", {
-        method: "POST",
+      const res = await fetch('/api/ornaments', {
+        method: 'POST',
         headers: {
-          "Content-Type": file.type || "video/mp4",
-          "X-Author-Name": encodeURIComponent(name.trim()),
+          'Content-Type': file.type || 'video/mp4',
+          'X-Author-Name': encodeURIComponent(name.trim()),
         },
         body: file,
       });
@@ -196,7 +196,6 @@ function GuestUploadScreen() {
 
   return (
     <div className="fixed inset-0 w-full h-[100dvh] overflow-hidden text-white select-none bg-[#050a12] flex items-center justify-center p-4">
-      {/* Тот же лесной фото-фон */}
       <div
         className="pointer-events-none absolute inset-0 z-0 bg-cover bg-center"
         style={{ backgroundImage: 'url(/bg.jpg)' }}
@@ -539,7 +538,7 @@ function TreeScreen() {
         className="pointer-events-none absolute inset-0 z-0"
         style={{
           background:
-            'radial-gradient(ellipse at 50% 58%, rgba(251,191,36,0.08) 0%, rgba(5,10,18,0.22) 55%, rgba(2,6,14,0.72) 100%)',
+            'radial-gradient(ellipse at 50% 58%, rgba(251,191,36,0.06) 0%, rgba(5,10,18,0.22) 55%, rgba(2,6,14,0.72) 100%)',
         }}
       />
 
@@ -588,38 +587,27 @@ function TreeScreen() {
         </button>
       )}
 
-      {/* Центральная ель */}
-      <div className="relative w-full h-full flex items-end md:items-center justify-center pb-4 md:pb-0 z-10">
-        <div className="relative h-[82dvh] md:h-[94vh] aspect-[3/4] max-w-[96vw]">
-          
-          {/* Естественный плавный сугроб в основании ствола (врастание в снег) */}
+      {/* Центральная высокая и широкая ель */}
+      <div className="relative w-full h-full flex items-end justify-center z-10">
+        <div className="relative h-[90dvh] md:h-[99vh] aspect-[3/4] max-w-[98vw] translate-y-[1.5%]">
+          {/* Мягкая контактная тень в тон снега — без светлой подсветки */}
           <div
-            className="pointer-events-none absolute bottom-[1.8%] left-1/2 -translate-x-1/2 w-[45%] h-[5.5%] rounded-full z-10"
+            className="pointer-events-none absolute bottom-[2.2%] left-1/2 -translate-x-1/2 w-[52%] h-[4.5%] rounded-full z-0"
             style={{
               background:
-                'radial-gradient(ellipse at center, rgba(14, 25, 41, 0.42) 0%, rgba(14, 25, 41, 0.12) 60%, transparent 80%)',
+                'radial-gradient(ellipse at center, rgba(6, 14, 28, 0.62) 0%, rgba(6, 14, 28, 0.22) 55%, transparent 80%)',
             }}
           />
 
           <img
             src="/tree.png"
             alt="Новогодняя ёлка"
-            className="w-full h-full object-contain pointer-events-none select-none"
-          />
-
-          {/* Плавный снежный нанос, закрывающий край ствола */}
-          <div
-            className="pointer-events-none absolute bottom-[2.5%] left-1/2 -translate-x-1/2 w-[16%] h-[1.8%] rounded-[100%] z-20 opacity-90"
-            style={{
-              background: 'linear-gradient(180deg, #dbeafe 0%, #cbd5e1 55%, #94a3b8 100%)',
-              filter: 'blur(1.5px)',
-              boxShadow: '0 -2px 6px rgba(219, 234, 254, 0.5)',
-            }}
+            className="relative z-10 w-full h-full object-contain scale-x-[1.08] pointer-events-none select-none"
           />
 
           {/* Видео-шары */}
-          {ornaments.map((item) => {
-            const slot = ORNAMENT_SLOTS[item.slot_index % ORNAMENT_SLOTS.length];
+          {ornaments.map((item, idx) => {
+            const slot = ORNAMENT_SLOTS[idx % ORNAMENT_SLOTS.length];
             const isHighlighted = highlightedId === item.id;
 
             return (
@@ -636,11 +624,11 @@ function TreeScreen() {
                   isHighlighted ? 'z-30' : 'z-20'
                 }`}
               >
-                <div className="w-[1px] h-2 md:h-3 bg-gradient-to-b from-amber-100/10 to-amber-200/75" />
+                <div className="w-[1px] h-1.5 md:h-2.5 bg-gradient-to-b from-amber-100/10 to-amber-200/75" />
                 <GlassBaubleCap />
 
                 <div
-                  className={`w-11 h-11 sm:w-14 sm:h-14 md:w-20 md:h-20 rounded-full relative bg-slate-950 transition-all duration-150 ${
+                  className={`w-10 h-10 sm:w-12 sm:h-12 md:w-16 md:h-16 rounded-full relative bg-slate-950 transition-all duration-150 ${
                     isHighlighted
                       ? 'scale-125 border-2 border-amber-300'
                       : 'border border-amber-200/45 md:group-hover:scale-125'
@@ -648,7 +636,7 @@ function TreeScreen() {
                   style={{
                     boxShadow: isHighlighted
                       ? '0 0 32px rgba(251, 191, 36, 0.95), 0 10px 20px rgba(0, 0, 0, 0.8)'
-                      : '0 10px 20px rgba(0, 0, 0, 0.72)',
+                      : '0 8px 18px rgba(0, 0, 0, 0.72)',
                   }}
                 >
                   <div
@@ -666,13 +654,13 @@ function TreeScreen() {
                     <div
                       className="pointer-events-none absolute inset-0 rounded-full"
                       style={{
-                        boxShadow: 'inset 0 0 12px rgba(0, 0, 0, 0.55)',
+                        boxShadow: 'inset 0 0 10px rgba(0, 0, 0, 0.55)',
                       }}
                     />
                   </div>
                 </div>
 
-                <span className="mt-1 px-1.5 md:px-2.5 py-0.5 rounded-full bg-black/75 text-[9px] md:text-[11px] font-medium text-amber-50/95 whitespace-nowrap shadow">
+                <span className="mt-1 px-1.5 md:px-2 py-0.5 rounded-full bg-black/75 text-[9px] md:text-[10px] font-medium text-amber-50/95 whitespace-nowrap shadow">
                   {item.author_name}
                 </span>
               </div>
