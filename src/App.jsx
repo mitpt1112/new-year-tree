@@ -438,7 +438,7 @@ function TreeScreen() {
   useEffect(() => {
     const syncOrnaments = async () => {
       try {
-        const res = await fetch('/api/ornaments');
+        const res = await fetch('/api/ornaments?t=' + Date.now(), { cache: 'no-store' });
         if (!res.ok) return;
         const data = await res.json();
 

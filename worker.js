@@ -7,7 +7,7 @@ export default {
     // 1. Получение списка шаров
     if (url.pathname === '/api/ornaments' && request.method === 'GET') {
       const list = (await env.ORNAMENTS_KV.get('list', { type: 'json' })) || [];
-      return Response.json(list);
+      return Response.json(list, { headers: { "Cache-Control": "no-store, no-cache, must-revalidate" } });
     }
 
     // 2. Потоковая загрузка нового видео-шара (экономит память Worker)
