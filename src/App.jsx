@@ -3,7 +3,7 @@ import { Video, Sparkles, Upload, X, Volume2, QrCode, Trash2, CheckCircle2, Dice
 
 // 18 равномерно разнесённых слотов в шахматном порядке (шары и подписи не пересекаются)
 const ORNAMENT_SLOTS = [
-  { top: 22, left: 50 },
+  { top: 26, left: 50 },
   { top: 32, left: 40 }, { top: 33, left: 60 },
   { top: 43, left: 32 }, { top: 42, left: 50 }, { top: 43, left: 68 },
   { top: 54, left: 26 }, { top: 53, left: 42 }, { top: 54, left: 58 }, { top: 54, left: 74 },
@@ -589,15 +589,7 @@ function TreeScreen() {
 
       {/* Центральная высокая и широкая ель */}
       <div className="relative w-full h-full flex items-end justify-center z-10">
-        <div className="relative h-[90dvh] md:h-[99vh] aspect-[3/4] max-w-[98vw] translate-y-[1.5%]">
-          {/* Мягкая контактная тень в тон снега — без светлой подсветки */}
-          <div
-            className="pointer-events-none absolute bottom-[2.2%] left-1/2 -translate-x-1/2 w-[52%] h-[4.5%] rounded-full z-0"
-            style={{
-              background:
-                'radial-gradient(ellipse at center, rgba(6, 14, 28, 0.62) 0%, rgba(6, 14, 28, 0.22) 55%, transparent 80%)',
-            }}
-          />
+        <div className="relative w-[min(112vw,calc(90dvh*0.75))] md:w-[min(96vw,calc(99vh*0.75))] aspect-[3/4] shrink-0 translate-y-[1.5%]">
 
           <img
             src="/tree.png"
