@@ -522,6 +522,10 @@ function TreeScreen() {
           70% { transform: translate(-50%, -50%) scale(1.1); opacity: 1; }
           100% { transform: translate(-50%, -50%) scale(1); opacity: 1; }
         }
+        @keyframes starPulse {
+          0%, 100% { opacity: 0.35; transform: translate(-50%, -50%) scale(0.9); }
+          50% { opacity: 0.95; transform: translate(-50%, -50%) scale(1.25); }
+        }
         .ornament-ball {
           animation: popIn 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) forwards, sway 5.4s ease-in-out infinite 0.6s;
         }
@@ -554,12 +558,15 @@ function TreeScreen() {
         </div>
       )}
 
-      <div className="absolute top-4 left-4 right-16 md:top-6 md:left-8 md:right-auto z-30">
+      <div className="absolute top-4 left-0 right-0 px-14 text-center md:top-6 md:left-8 md:right-auto md:px-0 md:text-left z-30 pointer-events-none">
         <h1 className="text-lg sm:text-2xl md:text-3xl font-bold tracking-tight text-amber-100 drop-shadow-[0_2px_12px_rgba(0,0,0,0.85)]">
           С Новым 2027 Годом! ✨
         </h1>
-        <p className="text-slate-200/80 text-xs md:text-sm mt-0.5 md:mt-1 drop-shadow-[0_1px_8px_rgba(0,0,0,0.9)]">
-          Нажми на шар • На ёлке: {ornaments.length}
+        <p className="text-slate-200/85 text-xs md:text-sm mt-0.5 md:mt-1 drop-shadow-[0_1px_8px_rgba(0,0,0,0.9)]">
+          Нажми на шар, чтобы увидеть поздравление
+        </p>
+        <p className="text-amber-200/90 text-xs md:text-sm font-medium mt-0.5 drop-shadow-[0_1px_8px_rgba(0,0,0,0.9)]">
+          Шаров на ёлке: {ornaments.length}
         </p>
       </div>
 
@@ -572,10 +579,12 @@ function TreeScreen() {
           >
             <X className="w-4 h-4" />
           </button>
-          <img src={qrImageUrl} alt="QR" className="w-28 h-28 md:w-36 md:h-36 rounded-xl bg-white p-1" />
-          <span className="text-[11px] md:text-xs font-semibold text-amber-100 mt-2 text-center">
-            Сканируй и вешай<br />свой видео-шар!
-          </span>
+          <a href={guestUrl} className="flex flex-col items-center group cursor-pointer">
+            <img src={qrImageUrl} alt="QR" className="w-28 h-28 md:w-36 md:h-36 rounded-xl bg-white p-1 group-hover:scale-105 transition-transform" />
+            <span className="text-[11px] md:text-xs font-semibold text-amber-100 group-hover:text-amber-300 mt-2 text-center transition-colors">
+              Сканируй или нажми,<br />чтобы повесить шар!
+            </span>
+          </a>
         </div>
       ) : (
         <button
@@ -595,6 +604,15 @@ function TreeScreen() {
             src="/tree.png"
             alt="Новогодняя ёлка"
             className="relative z-10 w-full h-full object-contain scale-x-[1.08] pointer-events-none select-none"
+          />
+
+          {/* Лёгкое мерцание звезды на макушке */}
+          <div
+            className="pointer-events-none absolute top-[8.5%] left-1/2 w-[14%] h-[10.5%] rounded-full z-20"
+            style={{
+              background: "radial-gradient(circle, rgba(254, 240, 138, 0.9) 0%, rgba(251, 191, 36, 0.35) 45%, transparent 72%)",
+              animation: "starPulse 2.8s ease-in-out infinite",
+            }}
           />
 
           {/* Видео-шары */}
