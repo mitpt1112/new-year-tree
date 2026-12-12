@@ -171,13 +171,13 @@ function GuestUploadScreen() {
     setError('');
 
     try {
-      const formData = new FormData();
-      formData.append('author_name', name.trim());
-      formData.append('video', file);
-
-      const res = await fetch('/api/ornaments', {
-        method: 'POST',
-        body: formData,
+      const res = await fetch("/api/ornaments", {
+        method: "POST",
+        headers: {
+          "Content-Type": file.type || "video/mp4",
+          "X-Author-Name": encodeURIComponent(name.trim()),
+        },
+        body: file,
       });
 
       if (!res.ok) {

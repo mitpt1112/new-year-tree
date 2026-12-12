@@ -1,4 +1,4 @@
-const ADMIN_PIN = '1994';
+const ADMIN_PIN = '2027'; // <-- замени на свой PIN
 
 export default {
   async fetch(request, env) {
@@ -10,26 +10,26 @@ export default {
       return Response.json(list);
     }
 
-    // 2. Загрузка нового видео-шара
+    // 2. Потоковая загрузка нового видео-шара (экономит память Worker)
     if (url.pathname === '/api/ornaments' && request.method === 'POST') {
       try {
-        const formData = await request.formData();
-        const authorName = String(formData.get('author_name') || 'Гость').trim().slice(0, 24);
-        const file = formData.get('video');
-
-        if (!file || typeof file === 'string') {
-          return Response.json({ error: 'Файл не передан' }, { status: 400 });
-        }
-        if (file.size > 24 * 1024 * 1024) {
+        const contentLength = Number(request.headers.get('content-length') || 0);
+        if (contentLength > 24 * 1024 * 1024) {
           return Response.json({ error: 'Видео больше 24 МБ — запиши покороче (5–10 сек)' }, { status: 400 });
         }
 
-        const ext = (file.name && file.name.split('.').pop()) || 'mp4';
+        const rawName = request.headers.get('x-author-name') || '';
+        const authorName = decodeURIComponent(rawName).trim().slice(0, 24) || 'Гость';
+        const contentType = request.headers.get('content-type') || 'video/mp4';
+        const ext = contentType.includes('quicktime') ? 'mov' : contentType.includes('webm') ? 'webm' : 'mp4';
         const fileName = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
-        const buffer = await file.arrayBuffer();
 
-        await env.ORNAMENTS_KV.put(`video:${fileName}`, buffer, {
-          metadata: { contentType: file.type || 'video/mp4' },
+        if (!request.body) {
+          return Response.json({ error: 'Файл не передан' }, { status: 400 });
+        }
+
+        await env.ORNAMENTS_KV.put(`video:${fileName}`, request.body, {
+          metadata: { contentType },
         });
 
         const list = (await env.ORNAMENTS_KV.get('list', { type: 'json' })) || [];
@@ -57,7 +57,7 @@ export default {
       }
     }
 
-    // 3. Удаление всех шаров ИЛИ одного конкретного (?id=...) — только с PIN
+    // 3. Удаление всех шаров ИЛИ одного (?id=...) — только с PIN
     if (url.pathname === '/api/ornaments' && request.method === 'DELETE') {
       const pin = request.headers.get('x-admin-pin') || '';
       const expectedPin = env.ADMIN_PIN || ADMIN_PIN;
