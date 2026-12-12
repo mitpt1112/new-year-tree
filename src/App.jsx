@@ -194,134 +194,146 @@ function GuestUploadScreen() {
     }
   };
 
-  if (done) {
-    return (
-      <div className="min-h-[100dvh] bg-slate-950 text-white flex flex-col items-center justify-center p-6 text-center">
-        <div className="w-20 h-20 rounded-full bg-emerald-500/20 border border-emerald-400 flex items-center justify-center mb-5 animate-bounce">
-          <CheckCircle2 className="w-10 h-10 text-emerald-400" />
-        </div>
-        <h1 className="text-2xl font-bold mb-2">Шар уже на ёлке! 🎄</h1>
-        <p className="text-slate-300 mb-8 max-w-xs">
-          Смотри на экран — твоё поздравление только что появилось на ветке.
-        </p>
-        <div className="flex flex-col gap-3 w-full max-w-xs">
-          <button
-            onClick={() => {
-              setDone(false);
-              setFile(null);
-              setPreviewUrl('');
-            }}
-            className="px-6 py-3 rounded-xl bg-white/10 hover:bg-white/20 text-sm font-medium transition"
-          >
-            Повесить ещё один шар
-          </button>
-          <a
-            href="/?mode=tree"
-            className="px-6 py-3 rounded-xl bg-amber-400/15 border border-amber-400/30 hover:bg-amber-400/25 text-amber-300 text-sm font-medium transition"
-          >
-            Посмотреть ёлку
-          </a>
-        </div>
-      </div>
-    );
-  }
-
   return (
-    <div className="min-h-[100dvh] bg-gradient-to-b from-slate-950 via-emerald-950/40 to-slate-950 text-white flex flex-col items-center justify-center p-5">
-      <div className="w-full max-w-md bg-slate-900/80 backdrop-blur-md border border-white/10 rounded-3xl p-6 shadow-2xl">
-        <div className="flex items-center gap-2 text-amber-400 text-sm font-medium mb-2">
-          <Sparkles className="w-4 h-4" />
-          <span>Семейная ёлка 2027</span>
-        </div>
-        <h1 className="text-2xl font-bold mb-1">Повесь свой видео-шар</h1>
-        <p className="text-slate-400 text-sm mb-6">
-          Запиши короткий тост или привет на 5–12 секунд — он сразу появится на ёлке!
-        </p>
+    <div className="fixed inset-0 w-full h-[100dvh] overflow-hidden text-white select-none bg-[#050a12] flex items-center justify-center p-4">
+      {/* Тот же лесной фото-фон */}
+      <div
+        className="pointer-events-none absolute inset-0 z-0 bg-cover bg-center"
+        style={{ backgroundImage: 'url(/bg.jpg)' }}
+      />
+      <div
+        className="pointer-events-none absolute inset-0 z-0"
+        style={{
+          background: 'linear-gradient(180deg, rgba(5,10,18,0.75) 0%, rgba(5,10,18,0.85) 100%)',
+        }}
+      />
 
-        <form onSubmit={handleSubmit} className="space-y-5">
-          <div>
-            <label className="block text-xs uppercase tracking-wider text-slate-400 mb-2">
-              Как тебя подписать?
-            </label>
-            <input
-              type="text"
-              maxLength={24}
-              placeholder="Например: Дядя Ваня"
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              className="w-full px-4 py-3.5 rounded-2xl bg-slate-800/90 border border-white/10 text-white placeholder-slate-500 focus:outline-none focus:border-amber-400 transition"
-            />
+      <SnowCanvas />
+
+      {done ? (
+        <div className="relative z-30 w-full max-w-md bg-slate-950/75 backdrop-blur-xl border border-white/10 rounded-3xl p-8 text-center shadow-2xl flex flex-col items-center">
+          <div className="w-16 h-16 rounded-full bg-amber-400/20 border border-amber-300 flex items-center justify-center mb-5 animate-bounce">
+            <CheckCircle2 className="w-9 h-9 text-amber-300" />
           </div>
+          <h1 className="text-2xl font-bold mb-2 text-amber-100">Шар уже на ёлке! 🎄</h1>
+          <p className="text-slate-300 mb-8 text-sm leading-relaxed max-w-xs">
+            Твоё новогоднее поздравление появилось на ветке семейной ёлки.
+          </p>
+          <div className="flex flex-col gap-3 w-full">
+            <button
+              onClick={() => {
+                setDone(false);
+                setFile(null);
+                setPreviewUrl('');
+              }}
+              className="w-full py-3.5 rounded-2xl bg-amber-400/15 border border-amber-400/40 hover:bg-amber-400/25 text-amber-300 text-sm font-semibold transition"
+            >
+              Повесить ещё один шар
+            </button>
+            <a
+              href="/?mode=tree"
+              className="w-full py-3.5 rounded-2xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-slate-950 text-sm font-bold shadow-lg shadow-amber-500/20 text-center transition"
+            >
+              Перейти к ёлке
+            </a>
+          </div>
+        </div>
+      ) : (
+        <div className="relative z-30 w-full max-w-md bg-[#091524]/80 backdrop-blur-xl border border-white/10 rounded-3xl p-6 md:p-8 shadow-2xl">
+          <div className="flex items-center gap-2 text-amber-300/90 text-xs font-semibold uppercase tracking-wider mb-2">
+            <Sparkles className="w-4 h-4 text-amber-400" />
+            <span>Семейная ёлка 2027</span>
+          </div>
+          <h1 className="text-2xl font-bold mb-1 text-amber-100">Повесь свой видео-шар</h1>
+          <p className="text-slate-300/80 text-xs leading-relaxed mb-6">
+            Запиши короткое пожелание на 5–12 секунд — и твой шар сразу украсит ёлку!
+          </p>
 
-          <div>
-            <label className="block text-xs uppercase tracking-wider text-slate-400 mb-2">
-              Видео-поздравление
-            </label>
-
-            {!previewUrl ? (
-              <label className="flex flex-col items-center justify-center w-full h-48 rounded-2xl border-2 border-dashed border-amber-400/40 bg-amber-400/5 hover:bg-amber-400/10 cursor-pointer transition">
-                <div className="w-14 h-14 rounded-full bg-amber-400/20 flex items-center justify-center mb-3">
-                  <Video className="w-7 h-7 text-amber-400" />
-                </div>
-                <span className="font-semibold text-amber-300">Записать с камеры</span>
-                <span className="text-xs text-slate-400 mt-1">или выбрать готовое видео (до 12 сек)</span>
-                <input
-                  type="file"
-                  accept="video/*"
-                  capture="user"
-                  onChange={handleFileChange}
-                  className="hidden"
-                />
+          <form onSubmit={handleSubmit} className="space-y-5">
+            <div>
+              <label className="block text-[11px] uppercase tracking-wider text-amber-200/70 mb-2 font-medium">
+                Как тебя подписать?
               </label>
-            ) : (
-              <div className="relative flex flex-col items-center">
-                <div className="w-44 h-44 rounded-full overflow-hidden border-4 border-amber-400 shadow-lg shadow-amber-400/20">
-                  <video
-                    src={previewUrl}
-                    autoPlay
-                    loop
-                    muted
-                    playsInline
-                    style={{ clipPath: 'circle(50% at 50% 50%)' }}
-                    className="w-full h-full object-cover scale-x-[-1]"
+              <input
+                type="text"
+                maxLength={24}
+                placeholder="Например: Семья Ивановых"
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                className="w-full px-4 py-3.5 rounded-2xl bg-slate-950/60 border border-white/10 text-white placeholder-slate-500 focus:outline-none focus:border-amber-400/70 transition"
+              />
+            </div>
+
+            <div>
+              <label className="block text-[11px] uppercase tracking-wider text-amber-200/70 mb-2 font-medium">
+                Видео-поздравление
+              </label>
+
+              {!previewUrl ? (
+                <label className="flex flex-col items-center justify-center w-full h-44 rounded-2xl border-2 border-dashed border-amber-400/30 bg-amber-400/5 hover:bg-amber-400/10 cursor-pointer transition">
+                  <div className="w-12 h-12 rounded-full bg-amber-400/15 flex items-center justify-center mb-2.5">
+                    <Video className="w-6 h-6 text-amber-300" />
+                  </div>
+                  <span className="font-semibold text-amber-200 text-sm">Записать на камеру</span>
+                  <span className="text-[11px] text-slate-400 mt-1">или выбрать видео (до 12 секунд)</span>
+                  <input
+                    type="file"
+                    accept="video/*"
+                    capture="user"
+                    onChange={handleFileChange}
+                    className="hidden"
                   />
+                </label>
+              ) : (
+                <div className="relative flex flex-col items-center">
+                  <div className="w-36 h-36 rounded-full overflow-hidden border-4 border-amber-400/70 shadow-lg shadow-amber-400/20">
+                    <video
+                      src={previewUrl}
+                      autoPlay
+                      loop
+                      muted
+                      playsInline
+                      style={{ clipPath: 'circle(50% at 50% 50%)' }}
+                      className="w-full h-full object-cover scale-x-[-1]"
+                    />
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setFile(null);
+                      setPreviewUrl('');
+                    }}
+                    className="mt-3 text-xs text-slate-400 hover:text-amber-200 underline"
+                  >
+                    Переснять видео
+                  </button>
                 </div>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setFile(null);
-                    setPreviewUrl('');
-                  }}
-                  className="mt-3 text-xs text-slate-400 hover:text-white underline"
-                >
-                  Переснять видео
-                </button>
+              )}
+            </div>
+
+            {error && (
+              <div className="p-3 rounded-xl bg-rose-500/15 border border-rose-500/30 text-rose-200 text-xs">
+                {error}
               </div>
             )}
-          </div>
 
-          {error && (
-            <div className="p-3 rounded-xl bg-rose-500/20 border border-rose-500/40 text-rose-200 text-xs">
-              {error}
-            </div>
-          )}
-
-          <button
-            type="submit"
-            disabled={loading}
-            className="w-full py-4 rounded-2xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 disabled:opacity-50 text-slate-950 font-bold text-base shadow-lg shadow-amber-500/25 flex items-center justify-center gap-2 transition"
-          >
-            {loading ? (
-              <span>Вешаем шар на ёлку...</span>
-            ) : (
-              <>
-                <Upload className="w-5 h-5" />
-                <span>Повесить на ёлку!</span>
-              </>
-            )}
-          </button>
-        </form>
-      </div>
+            <button
+              type="submit"
+              disabled={loading}
+              className="w-full py-4 rounded-2xl bg-gradient-to-r from-amber-500 via-amber-400 to-orange-500 hover:from-amber-400 hover:to-orange-400 disabled:opacity-50 text-slate-950 font-bold text-base shadow-lg shadow-amber-500/25 flex items-center justify-center gap-2 transition"
+            >
+              {loading ? (
+                <span>Вешаем шар на ёлку...</span>
+              ) : (
+                <>
+                  <Upload className="w-5 h-5" />
+                  <span>Повесить на ёлку!</span>
+                </>
+              )}
+            </button>
+          </form>
+        </div>
+      )}
     </div>
   );
 }
@@ -358,7 +370,6 @@ function TreeScreen() {
     if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
     toastTimerRef.current = setTimeout(() => setToast(null), 6000);
 
-    // Авто-премьера нового шара по центру на 12 секунд
     setActiveOrnament(item);
     setIsPremiere(true);
     if (premiereTimerRef.current) clearTimeout(premiereTimerRef.current);
@@ -396,7 +407,6 @@ function TreeScreen() {
       step++;
 
       if (step < totalSteps) {
-        // Плавное замедление под конец
         const delay = 75 + Math.pow(step / totalSteps, 2.2) * 320;
         setTimeout(nextStep, delay);
       } else {
@@ -413,7 +423,6 @@ function TreeScreen() {
     nextStep();
   }, [isSpinning, ornaments, closeModal]);
 
-  // Запуск рулетки по пробелу, закрытие окна по Escape
   useEffect(() => {
     const onKeyDown = (e) => {
       if (e.code === 'Space' && !activeOrnament && !isSpinning) {
@@ -538,7 +547,7 @@ function TreeScreen() {
       <SnowCanvas />
 
       {toast && (
-        <div className="fixed top-4 md:top-6 left-1/2 -translate-x-1/2 z-50 animate-bounce w-max max-w-[90vw]">
+        <div className="fixed top-4 md:top-6 left-1/2 -translate-x-1/2 z-40 animate-bounce w-max max-w-[90vw]">
           <div className="px-5 py-2.5 md:px-7 md:py-3.5 rounded-full bg-gradient-to-r from-amber-400 via-yellow-300 to-amber-400 text-slate-950 font-extrabold text-base md:text-2xl shadow-[0_0_40px_rgba(251,191,36,0.6)] flex items-center gap-2 border-2 border-white">
             <span>🎄</span>
             <span>{toast} повесил(а) шар!</span>
@@ -582,11 +591,13 @@ function TreeScreen() {
       {/* Центральная ель */}
       <div className="relative w-full h-full flex items-end md:items-center justify-center pb-4 md:pb-0 z-10">
         <div className="relative h-[82dvh] md:h-[94vh] aspect-[3/4] max-w-[96vw]">
+          
+          {/* Естественный плавный сугроб в основании ствола (врастание в снег) */}
           <div
-            className="pointer-events-none absolute bottom-[2%] left-1/2 -translate-x-1/2 w-[50%] h-[5%] rounded-full"
+            className="pointer-events-none absolute bottom-[1.8%] left-1/2 -translate-x-1/2 w-[45%] h-[5.5%] rounded-full z-10"
             style={{
               background:
-                'radial-gradient(ellipse at center, rgba(12, 24, 42, 0.48) 0%, rgba(12, 24, 42, 0.16) 55%, transparent 80%)',
+                'radial-gradient(ellipse at center, rgba(14, 25, 41, 0.42) 0%, rgba(14, 25, 41, 0.12) 60%, transparent 80%)',
             }}
           />
 
@@ -594,6 +605,16 @@ function TreeScreen() {
             src="/tree.png"
             alt="Новогодняя ёлка"
             className="w-full h-full object-contain pointer-events-none select-none"
+          />
+
+          {/* Плавный снежный нанос, закрывающий край ствола */}
+          <div
+            className="pointer-events-none absolute bottom-[2.5%] left-1/2 -translate-x-1/2 w-[16%] h-[1.8%] rounded-[100%] z-20 opacity-90"
+            style={{
+              background: 'linear-gradient(180deg, #dbeafe 0%, #cbd5e1 55%, #94a3b8 100%)',
+              filter: 'blur(1.5px)',
+              boxShadow: '0 -2px 6px rgba(219, 234, 254, 0.5)',
+            }}
           />
 
           {/* Видео-шары */}

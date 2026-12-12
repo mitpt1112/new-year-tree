@@ -1,4 +1,4 @@
-const ADMIN_PIN = '2027'; // <-- Поменяй на свой секретный PIN, если хочешь
+const ADMIN_PIN = '1994';
 
 export default {
   async fetch(request, env) {
