@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
-import { Video, Sparkles, Upload, X, Volume2, QrCode, Trash2, CheckCircle2, Dices } from 'lucide-react';
+import { Video, Sparkles, Upload, X, Volume2, QrCode, Trash2, CheckCircle2, Dices, Play } from 'lucide-react';
 
 // 18 равномерно разнесённых слотов в шахматном порядке (шары и подписи не пересекаются)
 const ORNAMENT_SLOTS = [
@@ -345,6 +345,8 @@ function TreeScreen() {
   const [showQr, setShowQr] = useState(() => typeof window !== 'undefined' && window.innerWidth >= 768);
   const [highlightedId, setHighlightedId] = useState(null);
   const [isSpinning, setIsSpinning] = useState(false);
+  const [isSlideshow, setIsSlideshow] = useState(false);
+  const [slideshowIdx, setSlideshowIdx] = useState(0);
 
   const knownIdsRef = useRef(new Set());
   const isFirstLoadRef = useRef(true);
@@ -359,6 +361,7 @@ function TreeScreen() {
   const closeModal = useCallback(() => {
     setActiveOrnament(null);
     setIsPremiere(false);
+    setIsSlideshow(false);
     if (premiereTimerRef.current) clearTimeout(premiereTimerRef.current);
   }, []);
 
@@ -377,6 +380,25 @@ function TreeScreen() {
       setIsPremiere(false);
     }, 12000);
   }, []);
+
+  const startSlideshow = useCallback(() => {
+    if (ornaments.length === 0 || isSpinning) return;
+    setIsPremiere(false);
+    setIsSlideshow(true);
+    setSlideshowIdx(0);
+    setActiveOrnament(ornaments[0]);
+    playChime();
+  }, [ornaments, isSpinning]);
+
+  const nextSlide = useCallback(() => {
+    const next = slideshowIdx + 1;
+    if (next < ornaments.length) {
+      setSlideshowIdx(next);
+      setActiveOrnament(ornaments[next]);
+    } else {
+      closeModal();
+    }
+  }, [slideshowIdx, ornaments, closeModal]);
 
   const runRoulette = useCallback(() => {
     if (isSpinning || ornaments.length === 0) return;
@@ -679,17 +701,28 @@ function TreeScreen() {
         </div>
       </div>
 
-      {/* Кнопка «Случайный тост» (рулетка) */}
+      {/* Кнопки управления внизу слева: Рулетка + Слайд-шоу */}
       {ornaments.length > 0 && (
-        <button
-          onClick={runRoulette}
-          disabled={isSpinning}
-          className="absolute bottom-4 left-4 md:bottom-6 md:left-8 z-30 px-4 py-2.5 rounded-full bg-slate-950/75 hover:bg-slate-900/90 disabled:opacity-50 backdrop-blur-md border border-amber-200/25 text-amber-100 text-xs md:text-sm font-medium flex items-center gap-2 shadow-xl transition"
-          title="Запустить рулетку (Пробел)"
-        >
-          <Dices className={`w-4 h-4 text-amber-300 ${isSpinning ? 'animate-spin' : ''}`} />
-          <span>{isSpinning ? 'Выбираем тост...' : 'Случайный тост'}</span>
-        </button>
+        <div className="absolute bottom-4 left-4 md:bottom-6 md:left-8 z-30 flex items-center gap-2">
+          <button
+            onClick={runRoulette}
+            disabled={isSpinning}
+            className="px-4 py-2.5 rounded-full bg-slate-950/75 hover:bg-slate-900/90 disabled:opacity-50 backdrop-blur-md border border-amber-200/25 text-amber-100 text-xs md:text-sm font-medium flex items-center gap-2 shadow-xl transition"
+            title="Запустить рулетку (Пробел)"
+          >
+            <Dices className={`w-4 h-4 text-amber-300 ${isSpinning ? "animate-spin" : ""}`} />
+            <span>{isSpinning ? "Выбираем..." : "Случайный тост"}</span>
+          </button>
+          <button
+            onClick={startSlideshow}
+            disabled={isSpinning}
+            className="px-4 py-2.5 rounded-full bg-slate-950/75 hover:bg-slate-900/90 disabled:opacity-50 backdrop-blur-md border border-amber-200/25 text-amber-100 text-xs md:text-sm font-medium flex items-center gap-2 shadow-xl transition"
+            title="Посмотреть все поздравления подряд"
+          >
+            <Play className="w-4 h-4 text-amber-300 fill-amber-300/30" />
+            <span>Слайд-шоу</span>
+          </button>
+        </div>
       )}
 
       {/* Модальное окно просмотра / авто-премьеры */}
@@ -699,6 +732,11 @@ function TreeScreen() {
           className="fixed inset-0 z-40 bg-black/85 flex flex-col items-center justify-center p-6"
         >
           <div onClick={(e) => e.stopPropagation()} className="relative flex flex-col items-center">
+            {isSlideshow && (
+              <div className="mb-3 px-4 py-1 rounded-full bg-amber-400/20 border border-amber-300/40 text-amber-200 text-xs uppercase tracking-widest">
+                Слайд-шоу • {slideshowIdx + 1} из {ornaments.length}
+              </div>
+            )}
             {isPremiere && (
               <div className="mb-3 px-4 py-1 rounded-full bg-amber-400/20 border border-amber-300/40 text-amber-200 text-xs uppercase tracking-widest">
                 Новый шар на ёлке
@@ -715,9 +753,11 @@ function TreeScreen() {
                 style={{ clipPath: 'circle(50% at 50% 50%)', WebkitClipPath: 'circle(50% at 50% 50%)' }}
               >
                 <video
+                  key={activeOrnament.id}
                   src={activeOrnament.video_url}
                   autoPlay
-                  loop
+                  loop={!isSlideshow}
+                  onEnded={isSlideshow ? nextSlide : undefined}
                   playsInline
                   className="w-full h-full object-cover scale-x-[-1]"
                 />
