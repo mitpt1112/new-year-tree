@@ -692,7 +692,7 @@ function TreeScreen() {
                   </div>
                 </div>
 
-                <span className="mt-1 px-1.5 md:px-2 py-0.5 rounded-full bg-black/75 text-[9px] md:text-[10px] font-medium text-amber-50/95 whitespace-nowrap shadow">
+                <span className="mt-1 px-1.5 md:px-2 py-0.5 rounded-full bg-black/75 text-[9px] md:text-[10px] font-medium text-amber-50/95 shadow max-w-[68px] sm:max-w-[84px] md:max-w-[110px] truncate text-center">
                   {item.author_name}
                 </span>
               </div>
